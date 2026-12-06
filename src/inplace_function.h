@@ -137,8 +137,11 @@ namespace TeensyTimerTool
             template <size_t Cap, size_t Align = alignof(aligned_storage_helper<Cap>)>
             struct aligned_storage
             {
-                // using type = std::aligned_storage_t<Cap, Align>;
-                using type = typename std::aligned_storage<Cap, Align>::type;
+                // std::aligned_storage is deprecated in C++23; an alignas byte buffer is its standard replacement
+                struct type
+                {
+                    alignas(Align) unsigned char data[Cap];
+                };
             };
 
             template <size_t Cap, size_t Align = alignof(aligned_storage_helper<Cap>)>
