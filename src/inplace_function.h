@@ -87,6 +87,7 @@ namespace TeensyTimerTool
 
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <type_traits>
 #include <utility>
@@ -106,10 +107,6 @@ namespace TeensyTimerTool
 
             static constexpr size_t InplaceFunctionDefaultCapacity = 32;
 
-#ifndef SG14_USE_STD_ALIGNED_STORAGE
-            // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=61458
-            // MSVC 32-bit has the same bug.
-            // libc++ and MSVC 64-bit seem to work fine right now, but why run the risk?
             template <size_t Cap>
             union aligned_storage_helper
             {
@@ -124,6 +121,7 @@ namespace TeensyTimerTool
                 template <class T>
                 using maybe = std::conditional_t<(Cap >= sizeof(T)), T, char>;
                 char real_data[Cap];
+                maybe<short> s;
                 maybe<int> a;
                 maybe<long> b;
                 maybe<long long> c;
@@ -137,20 +135,17 @@ namespace TeensyTimerTool
             template <size_t Cap, size_t Align = alignof(aligned_storage_helper<Cap>)>
             struct aligned_storage
             {
-                // using type = std::aligned_storage_t<Cap, Align>;
-                using type = typename std::aligned_storage<Cap, Align>::type;
+                // std::aligned_storage is deprecated in C++23; an alignas byte buffer is its standard replacement
+                struct type
+                {
+                    alignas(Align) unsigned char data[Cap];
+                };
             };
 
             template <size_t Cap, size_t Align = alignof(aligned_storage_helper<Cap>)>
             using aligned_storage_t = typename aligned_storage<Cap, Align>::type;
             static_assert(sizeof(aligned_storage_t<sizeof(void *)>) == sizeof(void *), "A");
             static_assert(alignof(aligned_storage_t<sizeof(void *)>) == alignof(void *), "B");
-#else
-            using std::aligned_storage;
-            using std::aligned_storage_t;
-            static_assert(sizeof(std::aligned_storage_t<sizeof(void *)>) == sizeof(void *), "C");
-            static_assert(alignof(std::aligned_storage_t<sizeof(void *)>) == alignof(void *), "D");
-#endif
 
             template <class T>
             struct wrapper
