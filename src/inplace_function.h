@@ -107,10 +107,6 @@ namespace TeensyTimerTool
 
             static constexpr size_t InplaceFunctionDefaultCapacity = 32;
 
-#ifndef SG14_USE_STD_ALIGNED_STORAGE
-            // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=61458
-            // MSVC 32-bit has the same bug.
-            // libc++ and MSVC 64-bit seem to work fine right now, but why run the risk?
             template <size_t Cap>
             union aligned_storage_helper
             {
@@ -149,12 +145,6 @@ namespace TeensyTimerTool
             using aligned_storage_t = typename aligned_storage<Cap, Align>::type;
             static_assert(sizeof(aligned_storage_t<sizeof(void *)>) == sizeof(void *), "A");
             static_assert(alignof(aligned_storage_t<sizeof(void *)>) == alignof(void *), "B");
-#else
-            using std::aligned_storage;
-            using std::aligned_storage_t;
-            static_assert(sizeof(std::aligned_storage_t<sizeof(void *)>) == sizeof(void *), "C");
-            static_assert(alignof(std::aligned_storage_t<sizeof(void *)>) == alignof(void *), "D");
-#endif
 
             template <class T>
             struct wrapper
