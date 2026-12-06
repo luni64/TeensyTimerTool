@@ -121,6 +121,7 @@ namespace TeensyTimerTool
                 template <class T>
                 using maybe = std::conditional_t<(Cap >= sizeof(T)), T, char>;
                 char real_data[Cap];
+                maybe<short> s;
                 maybe<int> a;
                 maybe<long> b;
                 maybe<long long> c;
