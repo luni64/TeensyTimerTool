@@ -5,6 +5,13 @@ All notable changes to TeensyTimerTool are documented on this page. The format f
 [GitHub releases](https://github.com/luni64/TeensyTimerTool/releases). How to adapt sketches written for
 1.4 is described in [Upgrading from 1.4](upgrading.md).
 
+## Unreleased
+
+**Fixed**
+
+- No deprecation warning for `std::aligned_storage` when a sketch is compiled as C++23
+  ([#34](https://github.com/luni64/TeensyTimerTool/pull/34), contributed by spnda).
+
 ## v1.5.0 - 2026-11-14
 
 **Changes that may need adaptations**
